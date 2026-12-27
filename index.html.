@@ -1,45 +1,73 @@
+HTML
 <!DOCTYPE html>
-
 <html lang="pl">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>KLUB KONTRA KLUB</title>
-
 <style>
-
 *{box-sizing:border-box}
-
-body{margin:0;background:#080b12;color:white;font-family:Arial,sans-serif;text-align:center}
-
-header{padding:22px 10px;background:linear-gradient(120deg,#101d36,#172b4d);border-bottom:3px solid #f5c542}
-
-h1{font-size:clamp(27px,6vw,48px);margin:0;font-weight:1000}
-
-header p{color:#f5c542;font-weight:bold}
-
-.timer{font-size:58px;font-weight:900;color:#f5c542;margin:18px 0}
-
-.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px}
-
-button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:bold}
-
-.start{background:#19bd68;color:#07130c}
-
-.reset{background:#e34b4b;color:white}
-
-.full{background:#f5c542;color:#171717}
-
+body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:linear-gradient(135deg,#101d36,#203b63);border-bottom:3px solid #f5c542}
+h1{font-size:clamp(28px,6vw,48px);margin:0;font-weight:1000}
+header p{color:#f5c542;font-weight:bold;letter-spacing:2px}
+.timer{text-align:center;font-size:65px;font-weight:1000;color:#f5c542;margin:20px 0 10px;font-variant-numeric:tabular-nums}
+.controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;padding:10px}
+button{border:0;border-radius:10px;padding:12px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+button:active{transform:scale(.96)}
+.start{background:#18bd70;color:#06170e}
+.reset{background:#d94343;color:white}
+.yellow{background:#f5c542;color:#111}
 main{max-width:850px;margin:auto;padding:12px}
-
-.team{display:flex;align-items:center;gap:10px;background:#151c2a;border:1px solid #29364d;border-radius:12px;padding:12px;margin:9px 0}
-
+h2{text-align:center;color:#f5c542}
+.team{display:flex;align-items:center;gap:10px;background:#151e30;border:1px solid #2b3a55;border-radius:12px;padding:11px;margin:8px 0}
 .team.leader{border:2px solid #f5c542;background:#282719}
-
-.rank{width:30px;color:#f5c542;font-weight:bold}
-
-.name{flex:1;text-align:left;font-weight:bold}
+.rank{width:28px;color:#f5c542;font-weight:bold}
+.name{flex:1;font-weight:bold}
+.score{font-size:24px;font-weight:1000;min-width:32px;text-align:center}
+.plus,.minus{padding:9px 14px;color:white;font-size:18px}
+.plus{background:#159b5a}
+.minus{background:#bd4545}
+#announcement{display:none;text-align:center;margin:20px auto;padding:22px;background:#f5c542;color:#111;border-radius:15px;font-size:22px;font-weight:1000}
+footer{text-align:center;color:#8290a8;padding:25px;font-size:12px}
+@media(max-width:430px){.team{gap:6px;padding:9px}.name{font-size:13px}.score{font-size:20px;min-width:25px}.plus,.minus{padding:9px 12px}}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ KLUB KONTRA KLUB ⚽</h1>
+<p>WALKA O PIERWSZE MIEJSCE</p>
+</header>
+<div class="timer" id="timer">02:30</div>
+<div class="controls">
+<button class="start" onclick="startTimer()">▶ START</button>
+<button class="reset" onclick="resetTimer()">↻ RESET CZASU</button>
+<button class="yellow" onclick="fullScreen()">⛶ PEŁNY EKRAN</button>
+</div>
+<div id="announcement"></div>
+<main>
+<h2>🏆 RANKING KLUBÓW</h2>
+<div id="teams"></div>
+</main>
+<div class="controls">
+<button class="reset" onclick="resetScores()">RESET PUNKTÓW</button>
+</div>
+<footer>KLUB KONTRA KLUB • TIKTOK LIVE</footer>
+<script>
+const clubs=["Górnik Zabrze","Legia Warszawa","Lech Poznań","Raków Częstochowa","Jagiellonia Białystok","Pogoń Szczecin","Widzew Łódź","Cracovia","GKS Katowice","Korona Kielce","Motor Lublin","Piast Gliwice","Radomiak Radom","Zagłębie Lubin","Arka Gdynia","Bruk-Bet Termalica","Lechia Gdańsk","Wisła Płock"];
+let scores=clubs.map(name=>({name,score:0}));
+let seconds=150;
+let interval=null;
+let finished=false;
+function render(){scores.sort((a,b)=>b.score-a.score);const box=document.getElementById("teams");box.innerHTML="";scores.forEach((team,index)=>{const div=document.createElement("div");div.className="team"+(index===0&&team.score>0?" leader":"");const rank=document.createElement("div");rank.className="rank";rank.textContent=(index+1)+".";const name=document.createElement("div");name.className="name";name.textContent=team.name;const score=document.createElement("div");score.className="score";score.textContent=team.score;const minus=document.createElement("button");minus.className="minus";minus.textContent="−";minus.onclick=()=>changeScore(team.name,-1);const plus=document.createElement("button");plus.className="plus";plus.textContent="+";plus.onclick=()=>changeScore(team.name,1);div.append(rank,name,score,minus,plus);box.appendChild(div);});}
+function changeScore(name,amount){const team=scores.find(t=>t.name===name);if(!team)return;team.score=Math.max(0,team.score+amount);finished=false;document.getElementById("announcement").style.display="none";render();}
+function showTime(){const m=String(Math.floor(seconds/60)).padStart(2,"0");const s=String(seconds%60).padStart(2,"0");document.getElementById("timer").textContent=m+":"+s;}
+function startTimer(){if(interval||finished)return;interval=setInterval(()=>{if(seconds>0){seconds--;showTime();}else{clearInterval(interval);interval=null;announceWinner();}},1000);}
+function resetTimer(){clearInterval(interval);interval=null;seconds=150;finished=false;showTime();document.getElementById("announcement").style.display="none";}
+function announceWinner(){finished=true;const sorted=[...scores].sort((a,b)=>b.score-a.score);const box=document.getElementById("announcement");box.style.display="block";box.textContent=sorted[0].score===sorted[1].score?"🤝 REMIS! CZAS NA DOGRYWKĘ!":"🏆 ZWYCIĘZCA: "+sorted[0].name.toUpperCase()+"! 🏆";}
+function resetScores(){if(!confirm("Czy na pewno wyzerować wszystkie punkty?"))return;scores.forEach(t=>t.score=0);finished=false;document.getElementById("announcement").style.display="none";render();}
+function fullScreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.();}else{document.exitFullscreen?.();}}
+showTime();render();
+</script>
+</body>
+</html>
