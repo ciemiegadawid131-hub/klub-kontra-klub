@@ -129,4 +129,4 @@ showTime();render();
 </script>
 </body>
 </html>
-
+showTime();render();
