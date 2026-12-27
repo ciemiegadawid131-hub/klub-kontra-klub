@@ -1,130 +1,45 @@
 <!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KLUB KONTRA KLUB</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#080b12;color:white;font-family:Arial,sans-serif;text-align:center}
-header{padding:22px 10px;background:linear-gradient(120deg,#101d36,#172b4d);border-bottom:3px solid #f5c542}
-h1{font-size:clamp(27px,6vw,48px);margin:0;font-weight:1000}
-header p{color:#f5c542;font-weight:bold}
-.timer{font-size:58px;font-weight:900;color:#f5c542;margin:18px 0}
-.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px}
-button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:bold}
-.start{background:#19bd68;color:#07130c}
-.reset{background:#e34b4b;color:white}
-.full{background:#f5c542;color:#171717}
-main{max-width:850px;margin:auto;padding:12px}
-.team{display:flex;align-items:center;gap:10px;background:#151c2a;border:1px solid #29364d;border-radius:12px;padding:12px;margin:9px 0}
-.team.leader{border:2px solid #f5c542;background:#282719}
-.rank{width:30px;color:#f5c542;font-weight:bold}
-.name{flex:1;text-align:left;font-weight:bold}
-.score{font-size:25px;font-weight:900}
-.plus,.minus{padding:9px 13px;color:white}
-.plus{background:#159b5a}
-.minus{background:#bd4545}
-#announcement{display:none;margin:20px auto;padding:25px;background:#f5c542;color:#111;border-radius:16px;font-size:24px;font-weight:1000}
-</style>
-</head>
-<body>
-<header>
-<h1>⚽ KLUB KONTRA KLUB ⚽</h1>
-<p>WALKA O PIERWSZE MIEJSCE!</p>
-</header>
-<div class="timer" id="timer">02:30</div>
-<div class="controls">
-<button class="start" onclick="startTimer()">▶ START</button>
-<button class="reset" onclick="resetTimer()">↻ RESET CZASU</button>
-<button class="full" onclick="fullScreen()">PEŁNY EKRAN</button>
-</div>
-<div id="announcement"></div>
-<main>
-<h2>🏆 RANKING KLUBÓW</h2>
-<div id="teams"></div>
-</main>
-<div class="controls">
-<button class="reset" onclick="resetScores()">RESET PUNKTÓW</button>
-</div>
-<script>
-const clubs=[
-"Górnik Zabrze","Legia Warszawa","Lech Poznań",
-"Raków Częstochowa","Jagiellonia Białystok",
-"Pogoń Szczecin","Widzew Łódź","Cracovia",
-"GKS Katowice","Korona Kielce","Motor Lublin",
-"Piast Gliwice","Radomiak Radom","Zagłębie Lubin",
-"Arka Gdynia","Bruk-Bet Termalica","Lechia Gdańsk",
-"Wisła Płock"
-];
-let scores=clubs.map(name=>({name,score:0}));
-let seconds=150,interval=null,finished=false;
 
-function render(){
-scores.sort((a,b)=>b.score-a.score);
-const box=document.getElementById("teams");
-box.innerHTML="";
-scores.forEach((team,index)=>{
-const div=document.createElement("div");
-div.className="team"+(index===0&&team.score>0?" leader":"");
-const rank=document.createElement("div");
-rank.className="rank";rank.textContent=(index+1)+".";
-const name=document.createElement("div");
-name.className="name";name.textContent=team.name;
-const score=document.createElement("div");
-score.className="score";score.textContent=team.score;
-const minus=document.createElement("button");
-minus.className="minus";minus.textContent="−";
-minus.onclick=()=>changeScore(team.name,-1);
-const plus=document.createElement("button");
-plus.className="plus";plus.textContent="+";
-plus.onclick=()=>changeScore(team.name,1);
-div.append(rank,name,score,minus,plus);
-box.appendChild(div);
-});
-}
-function changeScore(name,amount){
-const team=scores.find(t=>t.name===name);
-if(!team)return;
-team.score=Math.max(0,team.score+amount);
-document.getElementById("announcement").style.display="none";
-finished=false;render();
-}
-function showTime(){
-document.getElementById("timer").textContent=
-String(Math.floor(seconds/60)).padStart(2,"0")+":"+
-String(seconds%60).padStart(2,"0");
-}
-function startTimer(){
-if(interval||finished)return;
-interval=setInterval(()=>{
-if(seconds>0){seconds--;showTime();}
-else{clearInterval(interval);interval=null;announceWinner();}
-},1000);
-}
-function resetTimer(){
-clearInterval(interval);interval=null;seconds=150;finished=false;
-showTime();document.getElementById("announcement").style.display="none";
-}
-function announceWinner(){
-finished=true;
-const sorted=[...scores].sort((a,b)=>b.score-a.score);
-const box=document.getElementById("announcement");
-box.style.display="block";
-box.textContent=sorted[0].score===sorted[1].score?
-"🤝 REMIS! CZAS NA DOGRYWKĘ!":
-"🏆 ZWYCIĘZCA: "+sorted[0].name.toUpperCase()+"! 🏆";
-}
-function resetScores(){
-if(!confirm("Wyzerować punkty?"))return;
-scores.forEach(t=>t.score=0);finished=false;
-document.getElementById("announcement").style.display="none";render();
-}
-function fullScreen(){
-if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();
-else document.exitFullscreen?.();
-}
-showTime();render();
-</script>
-</body>
-</html>
+<html lang="pl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>KLUB KONTRA KLUB</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#080b12;color:white;font-family:Arial,sans-serif;text-align:center}
+
+header{padding:22px 10px;background:linear-gradient(120deg,#101d36,#172b4d);border-bottom:3px solid #f5c542}
+
+h1{font-size:clamp(27px,6vw,48px);margin:0;font-weight:1000}
+
+header p{color:#f5c542;font-weight:bold}
+
+.timer{font-size:58px;font-weight:900;color:#f5c542;margin:18px 0}
+
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px}
+
+button{border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:bold}
+
+.start{background:#19bd68;color:#07130c}
+
+.reset{background:#e34b4b;color:white}
+
+.full{background:#f5c542;color:#171717}
+
+main{max-width:850px;margin:auto;padding:12px}
+
+.team{display:flex;align-items:center;gap:10px;background:#151c2a;border:1px solid #29364d;border-radius:12px;padding:12px;margin:9px 0}
+
+.team.leader{border:2px solid #f5c542;background:#282719}
+
+.rank{width:30px;color:#f5c542;font-weight:bold}
+
+.name{flex:1;text-align:left;font-weight:bold}
